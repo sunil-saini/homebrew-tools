@@ -1,6 +1,6 @@
 cask "infrapulse" do
-  version "0.0.1"
-  sha256 "fdef6d5bd75a0ae96be0923134e2b29ce9434c3ee162b0a2bf6a42b9f0876c92"
+  version "0.0.2"
+  sha256 "5afaaff452e059cd476ac08366c57f9e20e70a442a1252aad4b9b683dde036a0"
 
   url "https://github.com/sunil-saini/homebrew-tools/releases/download/v#{version}/InfraPulse-#{version}.zip"
   name "InfraPulse"
@@ -55,8 +55,11 @@ cask "infrapulse" do
       "#{Dir.home}/Library/LaunchAgents/com.infrapulse.plist",
     ]
     system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{appdir}/InfraPulse.app"]
-    # launchd refuses to import a quarantined plist (error 155, surfaced as 5).
-    system_command "/usr/bin/xattr", args: ["-d", "com.apple.quarantine", "#{Dir.home}/Library/LaunchAgents/com.infrapulse.plist"], must_succeed: false
+    # install keeps xattrs, so the plist is quarantined too, and launchd refuses
+    # to bootstrap it (error 5). xattr -d fails when the attribute is absent.
+    system_command "/usr/bin/xattr",
+                   args:         ["-d", "com.apple.quarantine", "#{Dir.home}/Library/LaunchAgents/com.infrapulse.plist"],
+                   must_succeed: false
     system_command "/bin/launchctl", args: ["bootstrap", "gui/#{Process.uid}", "#{Dir.home}/Library/LaunchAgents/com.infrapulse.plist"]
   end
 
